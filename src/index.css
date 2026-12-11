@@ -1,0 +1,139 @@
+:root {
+  --bg: #06102a; --panel: rgba(0, 24, 72, 0.88); --line: rgba(255, 255, 255, 0.16);
+  --red: #bf0a30; --red-bright: #e8243c; --blue: #002868; --white: #ffffff;
+  --text: #ffffff; --muted: #b5c3e0; --accent: #e8243c;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--text); background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: 0.01em; }
+
+.app { position: relative; height: 100%; overflow: hidden; }
+/* Higher specificity than mapbox-gl.css (.mapboxgl-map sets position: relative) */
+.app > .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.sidebar {
+  position: absolute; top: 16px; left: 16px; bottom: 16px; width: 330px; z-index: 2;
+  display: flex; flex-direction: column; gap: 12px; padding: 18px;
+  background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 18px;
+}
+.sidebar h1 { margin: 0; font-size: 28px; cursor: pointer; color: var(--accent); }
+.tagline { margin: 4px 0 0; color: var(--muted); font-size: 13px; font-style: italic; line-height: 1.4; }
+.search { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: var(--text); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 12px; opacity: 0.45; }
+.chip.on { opacity: 1; border-color: var(--c); box-shadow: 0 0 10px -3px var(--c); }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+.timeline { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.timeline strong { color: var(--text); }
+.timeline input { width: 100%; accent-color: var(--accent); }
+.range-labels { display: flex; justify-content: space-between; font-size: 11px; }
+.tour { padding: 10px; border-radius: 10px; border: 2px solid var(--white); background: var(--red); color: var(--white); font-weight: 800; letter-spacing: 0.04em; }
+.tour.on { background: var(--white); color: var(--red); }
+.tour:disabled { opacity: 0.4; cursor: not-allowed; }
+.list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+.list button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; background: none; border: 0; border-radius: 8px; text-align: left; }
+.list button:hover, .list button.sel { background: rgba(255,255,255,0.08); }
+.li-name { flex: 1; font-size: 14px; }
+.li-years { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.empty { color: var(--muted); font-size: 13px; padding: 12px 4px; }
+.source { font-size: 11px; color: var(--muted); }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #06102a; background: var(--c); }
+.count { font-size: 13px; color: var(--muted); }
+.count strong { color: var(--accent); font-size: 16px; }
+.li-emoji { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 13px; background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
+
+/* ---- Markers ---- */
+.relic-marker {
+  width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+  border: 2px solid var(--c); background: rgba(0, 22, 64, 0.9); font-size: 17px; line-height: 1;
+  box-shadow: 0 0 10px 2px var(--c), 0 0 26px 6px color-mix(in srgb, var(--c) 40%, transparent);
+  animation: pulse 1.6s ease-in-out infinite;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.relic-marker span { display: block; transition: transform 0.18s; }
+.relic-marker:hover { animation: pulse 0.5s ease-in-out infinite; transform: scale(1.25); z-index: 5; }
+.relic-marker:hover span { animation: bounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate; }
+.relic-marker.active { transform: scale(1.4); border-color: #fff; box-shadow: 0 0 16px 6px var(--c), 0 0 44px 16px var(--c); z-index: 6; }
+@keyframes pulse { 50% { box-shadow: 0 0 4px 1px var(--c), 0 0 12px 3px color-mix(in srgb, var(--c) 25%, transparent); } }
+@keyframes bounce { from { transform: translateY(1px); } to { transform: translateY(-5px); } }
+
+.cluster-marker {
+  width: var(--s); height: var(--s); padding: 0; border-radius: 50%; border: 3px solid var(--white);
+  background: linear-gradient(90deg, var(--blue) 0 34%, var(--red) 34% 100%); color: var(--white); text-shadow: 0 1px 2px rgba(0,0,0,0.6); font-weight: 800; font-size: 14px;
+  box-shadow: 0 0 16px 5px rgba(232, 36, 60, 0.55), 0 0 0 2px var(--blue);
+  animation: cpulse 1.4s ease-in-out infinite;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cluster-marker:hover { transform: scale(1.18); }
+@keyframes cpulse { 50% { box-shadow: 0 0 6px 2px rgba(58, 123, 255, 0.5), 0 0 0 2px var(--blue); } }
+
+/* ---- Popup ---- */
+.relic-popup .mapboxgl-popup-content {
+  padding: 0; overflow: hidden; border-radius: 16px; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); backdrop-filter: blur(12px); box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  animation: pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop { from { opacity: 0; transform: scale(0.85) translateY(8px); } }
+.relic-popup .mapboxgl-popup-tip { border-top-color: rgba(0, 24, 72, 0.88) !important; border-bottom-color: rgba(0, 24, 72, 0.88) !important; }
+.relic-popup .mapboxgl-popup-close-button { color: #fff; font-size: 18px; padding: 2px 8px; z-index: 2; }
+.pop-img { width: 100%; height: 130px; object-fit: cover; display: block; }
+.pop-hero { height: 86px; display: grid; place-items: center; font-size: 40px; background: linear-gradient(90deg, var(--blue) 0 33%, transparent 33%), linear-gradient(180deg, var(--white) 0 50%, var(--red) 50% 100%); }
+.pop-hero span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: rgba(0, 22, 64, 0.85); border: 2px solid var(--white); font-size: 32px; }
+.pop-body { padding: 14px 16px 16px; }
+.pop-body h2 { margin: 8px 0 2px; font-size: 21px; }
+.pop-body .years { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+.pop-body .insider { margin: 0; font-size: 13.5px; line-height: 1.5; font-style: italic; }
+.pop-body .insider span { display: block; font-style: normal; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+.pop-body details { margin-top: 10px; font-size: 13px; line-height: 1.5; }
+.pop-body summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+.pop-body details p { margin: 8px 0 0; }
+.pop-body .now { color: var(--muted); }
+
+.toast { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 3; padding: 10px 16px; border-radius: 10px; background: var(--red); font-size: 14px; }
+
+.setup { min-height: 100%; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 30% 20%, #0b2a6b, var(--bg) 60%); }
+.setup-card { max-width: 520px; padding: 32px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; line-height: 1.55; }
+.setup-card h1 { margin: 0; font-size: 36px; color: var(--accent); }
+.setup-card a { color: var(--accent); }
+.setup-card pre, code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 6px; }
+.setup-card pre { padding: 8px 10px; margin: 6px 0 0; }
+
+@media (max-width: 760px) {
+  .sidebar { right: 16px; width: auto; bottom: auto; max-height: 46%; }
+}
+
+/* ---- Sign Bar ---- */
+.signbar-chip { font-weight: 600; }
+.signbar-marker {
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 8px; border-radius: 10px;
+  border: 2px solid var(--white); background: var(--blue); color: var(--white); font-size: 16px; line-height: 1;
+  box-shadow: 0 0 12px 3px var(--c), inset 0 0 10px rgba(255, 45, 74, 0.45);
+  animation: neon 2.2s steps(1, end) infinite, pulse 1.6s ease-in-out infinite;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.signbar-marker b { font-size: 11px; letter-spacing: 0.14em; text-shadow: 0 0 6px var(--c); }
+.signbar-marker:hover { transform: scale(1.15) translateY(-3px); }
+@keyframes neon { 0%, 100% { opacity: 1; } 91% { opacity: 0.55; } 93% { opacity: 1; } 95% { opacity: 0.7; } }
+.badge.signbar { margin-left: 4px; background: var(--red-bright); color: var(--white); }
+.signbar-line { margin: 10px 0 0 !important; font-size: 13px; color: #ff6b7d; font-weight: 600; }
+.pop-body .verify { margin: 10px 0 0; font-size: 11.5px; color: #ffd1d7; background: rgba(191, 10, 48, 0.25); padding: 6px 8px; border-radius: 8px; }
+.li-sb { font-size: 11px; }
+
+/* Keep the Mapbox logo/attribution visible next to the sidebar on desktop */
+@media (min-width: 761px) {
+  .app .mapboxgl-ctrl-bottom-left { left: 362px; }
+}
+
+/* ---- Texas flag accents ---- */
+.sidebar { border-top: 4px solid var(--red-bright); box-shadow: inset 4px 0 0 var(--white), inset 8px 0 0 var(--red); }
+.sidebar h1 { color: var(--white); }
+.sidebar h1 .star { color: var(--red-bright); margin-right: 6px; text-shadow: 0 0 12px rgba(232, 36, 60, 0.7); }
+.count strong { color: var(--red-bright); }
+.timeline input { accent-color: var(--red-bright); }
+.pop-body .insider span { color: #ff6b7d; }
+.pop-body summary { color: #9cc3ff; }
+.setup-card h1, .setup-card a { color: var(--red-bright); }
