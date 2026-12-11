@@ -1,4 +1,4 @@
--- Austin Relics: lost and legendary Austin places
+-- Keep Austin Buried: lost and legendary Austin places
 create table if not exists public.relics (
   id text primary key,
   name text not null,

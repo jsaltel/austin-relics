@@ -33,6 +33,17 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 }
 
+function sourceLinks(r: Relic) {
+  const urls = (r.sources ?? []).filter((u) => /^https?:\/\//i.test(u)).slice(0, 3)
+  if (!urls.length) return ''
+  const links = urls.map((u, i) => {
+    let host = u
+    try { host = new URL(u).hostname.replace(/^www\./, '') } catch { /* keep raw */ }
+    return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(host)}${urls.length > 1 ? ` (${i + 1})` : ''}</a>`
+  })
+  return `<p class="sources">Sources: ${links.join(' · ')}</p>`
+}
+
 function popupHtml(r: Relic) {
   const color = r.id === SIGN_BAR.id ? SIGN_BAR_COLOR : CATEGORY_COLORS[r.category]
   const hero = r.image
@@ -53,6 +64,7 @@ function popupHtml(r: Relic) {
         <p class="now"><strong>Now:</strong> ${escapeHtml(r.nowThere)}</p>
       </details>
       ${r.id === SIGN_BAR.id ? `<details class="unmapped"><summary>Also on the walls (${SIGN_BAR_UNMAPPED.length} not mapped yet)</summary><p>${SIGN_BAR_UNMAPPED.map(escapeHtml).join(' · ')}</p></details>` : ''}
+      ${sourceLinks(r)}
       ${r.verify ? `<p class="verify">⚠ Verify: ${escapeHtml(r.verify)}</p>` : ''}
     </div>`
 }
@@ -66,7 +78,7 @@ function SetupCard() {
   return (
     <div className="setup">
       <div className="setup-card">
-        <h1>Austin Relics</h1>
+        <h1>Keep Austin Buried</h1>
         <p className="tagline">A memorial map for the places that made Austin weird.</p>
         <p>One thing first: this map needs a <strong>public Mapbox token</strong>.</p>
         <ol>
@@ -396,8 +408,8 @@ function RelicsMap({ token }: { token: string }) {
 
       <aside className="sidebar">
         <header>
-          <h1 onClick={goHome} title="Back to downtown"><span className="star">★</span>Austin Relics</h1>
-          <p className="tagline">Lost &amp; legendary places only a true Austinite remembers. Gone, not forgotten.</p>
+          <h1 onClick={goHome} title="Back to downtown"><span className="star">★</span>Keep Austin Buried</h1>
+          <p className="tagline">Lost &amp; legendary Austin, the deep cuts. If you remember these, your knees probably hurt.</p>
         </header>
 
         <input className="search" type="search" placeholder="Search relics…" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -440,7 +452,7 @@ function RelicsMap({ token }: { token: string }) {
               <button className={selected?.id === r.id ? 'sel' : ''} onClick={() => selectRef.current(r)}>
                 <span className="li-emoji" style={{ ['--c' as string]: CATEGORY_COLORS[r.category] }}>{emojiFor(r)}</span>
                 <span className="li-name">{r.name}{r.signBar && <span className="li-sb" title="Sign at Sign Bar"> 🪧</span>}</span>
-                <span className="li-years">{r.closedYear ? `RIP ${r.closedYear}` : r.status === 'open' ? 'still open' : r.status === 'unverified' ? 'verify' : 'RIP ?'}</span>
+                <span className="li-years">{r.status === 'open' ? 'still open' : r.status === 'unverified' ? 'verify' : r.status === 'relocated' ? `moved ${r.closedYear ?? ''}`.trim() : r.closedYear ? `RIP ${r.closedYear}` : 'RIP ?'}</span>
               </button>
             </li>
           ))}

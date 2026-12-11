@@ -137,3 +137,6 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; lette
 .pop-body .insider span { color: #ff6b7d; }
 .pop-body summary { color: #9cc3ff; }
 .setup-card h1, .setup-card a { color: var(--red-bright); }
+
+.pop-body .sources { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
+.pop-body .sources a { color: #9cc3ff; }
